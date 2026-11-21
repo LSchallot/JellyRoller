@@ -8,7 +8,7 @@ use super::{
     DeviceDetails, DeviceRootJson, ImageType, LogDetails,
     MovieDetails, PackageDetails, PackageDetailsRoot, RepositoryDetailsRoot, ServerInfo,
 };
-use chrono::{DateTime, Duration};
+use jiff::{Timestamp, ToSpan};
 use reqwest::{blocking::Client, StatusCode};
 use serde_json::Value;
 
@@ -177,9 +177,9 @@ pub fn get_devices(
         StatusCode::OK => {
             let json = response.text()?;
             let devices = serde_json::from_str::<DeviceRootJson>(&json)?;
-            let cutofftime = chrono::offset::Utc::now() - Duration::seconds(960);
+            let cutofftime = Timestamp::now() - 0.years().months(0).days(0).hours(1).minutes(0);
             for device in devices.items {
-                let datetime = DateTime::parse_from_rfc3339(&device.lastactivity).unwrap();
+                let datetime: Timestamp = device.lastactivity.parse()?;
                 if active {
                     if cutofftime < datetime {
                         details.push(DeviceDetails::new(
